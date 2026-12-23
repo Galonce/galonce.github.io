@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gal — Motion &amp; real-time simulation</title>
+<meta name="description" content="Motion designer building real-time simulations and interfaces for complex systems.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gal — Motion &amp; real-time simulation">
+<meta property="og:description" content="Motion designer building real-time simulations and interfaces for complex systems.">
+<meta property="og:url" content="https://galonce.github.io/">
+<!-- TODO: add a 1200x630 image at assets/og.png -->
+<meta property="og:image" content="https://galonce.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0b0c;
+    --surface: #141416;
+    --line: #26262a;
+    --text: #f2efe9;
+    --muted: #9a968f;
+    --accent: #ff8a3d;
+    --accent-soft: rgba(255, 138, 61, .14);
+    --radius: 14px;
+    --gutter: clamp(16px, 5vw, 64px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 400 16px/1.6 Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 var(--gutter); }
+
+  /* Header */
+  header { position: relative; min-height: 92vh; min-height: 92svh; display: flex; align-items: flex-end; overflow: hidden; }
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  header::after {
+    content: ""; position: absolute; inset: auto 0 0 0; height: 40%;
+    background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none;
+  }
+  .intro { width: 100%; position: relative; z-index: 1; padding-bottom: clamp(48px, 10vh, 112px); pointer-events: none; }
+  .intro a { pointer-events: auto; }
+  .eyebrow { color: var(--accent); font: 500 13px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 20px; }
+  h1 {
+    font: 700 clamp(64px, 14vw, 184px)/.86 "Space Grotesk", sans-serif;
+    letter-spacing: -.045em;
+  }
+  .tagline { margin-top: 28px; max-width: 30ch; font-size: clamp(19px, 2.4vw, 26px); line-height: 1.35; color: var(--text); }
+  .tagline span { color: var(--muted); }
+
+  /* Work */
+  section { padding: clamp(32px, 6vw, 72px) 0; }
+  .label { color: var(--muted); font: 500 13px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 24px; display: flex; align-items: center; gap: 14px; }
+  .label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4vw, 28px); }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column; transition: border-color .3s, transform .3s;
+  }
+  .card:hover { border-color: #3a3a40; transform: translateY(-2px); }
+  .card.lead { grid-column: 1 / -1; }
+  .media { position: relative; aspect-ratio: 16 / 9; background: #0f0f11; overflow: hidden; }
+  .lead .media { aspect-ratio: 21 / 9; }
+  .media video, .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Placeholder art until real loops exist */
+  .ph { position: absolute; inset: 0; display: grid; place-items: center; }
+  .ph::before { content: ""; position: absolute; inset: 0; }
+  .ph-flow::before { background: radial-gradient(60% 90% at 30% 70%, rgba(255,138,61,.35), transparent 60%), radial-gradient(50% 80% at 75% 30%, rgba(120,170,255,.18), transparent 60%); animation: drift 12s ease-in-out infinite alternate; }
+  .ph-reel::before { background: repeating-linear-gradient(115deg, #17171a 0 22px, #1c1c20 22px 44px); }
+  .ph-bead::before {
+    background: radial-gradient(circle at center, #ff8a3d 0 34%, transparent 36%) 0 0 / 22px 22px,
+                radial-gradient(circle at center, #2a2a2f 0 34%, transparent 36%) 11px 11px / 22px 22px;
+    opacity: .55;
+  }
+  .ph span { position: relative; font: 500 12px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); background: rgba(11,11,12,.7); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); }
+  @keyframes drift { to { transform: scale(1.15) translate(4%, -3%); } }
+  .body { padding: clamp(20px, 2.6vw, 32px); display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .meta { line-height: 1.5; color: var(--accent); font: 500 12px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  h2 { font: 700 clamp(24px, 3vw, 34px)/1.1 "Space Grotesk", sans-serif; letter-spacing: -.02em; }
+  .body p { color: var(--muted); max-width: 62ch; }
+  .link { margin-top: auto; padding-top: 10px; font-weight: 500; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; width: fit-content; }
+  .link::after { content: "→"; color: var(--accent); transition: transform .25s; }
+  .link:hover::after { transform: translateX(4px); }
+  .link[aria-disabled="true"] { color: var(--muted); pointer-events: none; }
+  .link[aria-disabled="true"]::after { content: ""; }
+
+  /* Now + contact */
+  .now { display: flex; gap: 16px; align-items: baseline; padding: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; transform: translateY(-2px); box-shadow: 0 0 0 0 var(--accent-soft); animation: pulse 2.4s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,138,61,.5); } 70%,100% { box-shadow: 0 0 0 10px rgba(255,138,61,0); } }
+  .now p { color: var(--muted); }
+  .now strong { color: var(--text); font-weight: 500; }
+  footer { padding: clamp(40px, 7vw, 80px) 0 48px; }
+  .contact { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: baseline; justify-content: space-between; }
+  .contact h3 { font: 700 clamp(28px, 4vw, 44px)/1.1 "Space Grotesk", sans-serif; letter-spacing: -.02em; }
+  .contact ul { list-style: none; display: flex; gap: 24px; flex-wrap: wrap; }
+  .contact a { text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: border-color .25s; }
+  .contact a:hover { border-color: var(--accent); }
+  .fine { margin-top: 40px; color: #5c5a56; font-size: 13px; }
+
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+    .lead .media { aspect-ratio: 16 / 10; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="wrap intro">
+    <p class="eyebrow">Motion · Real-time · XR</p>
+    <!-- TODO: add surname if you want it, e.g. "Gal Cohen" -->
+    <h1>Gal</h1>
+    <p class="tagline">Motion designer building real-time simulations <span>and interfaces for complex systems.</span></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="work-label">
+    <p class="label" id="work-label">Selected work</p>
+    <div class="grid">
+
+      <article class="card lead">
+        <div class="media">
+          <!-- TODO: replace placeholder with:
+          <video src="assets/flowlab.mp4" poster="assets/flowlab.jpg" muted loop playsinline preload="none" data-autoplay></video> -->
+          <div class="ph ph-flow"><span>Capture coming soon</span></div>
+        </div>
+        <div class="body">
+          <p class="meta">Unity · Compute shaders · Meta Quest 3</p>
+          <h2>Flow Lab</h2>
+          <p>GPU fluid simulation for Meta Quest 3: tracked hands reach into a liquid that responds in real time. SPH written from first principles in compute shaders, holding 72fps on device, designed around comfort and clear interaction.</p>
+          <!-- TODO: case study URL, then remove aria-disabled -->
+          <a class="link" href="#" aria-disabled="true">Case study in progress</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="media">
+          <!-- TODO: <video src="assets/reel.mp4" poster="assets/reel.jpg" muted loop playsinline preload="none" data-autoplay></video> -->
+          <div class="ph ph-reel"><span>Reel</span></div>
+        </div>
+        <div class="body">
+          <p class="meta">After Effects · Broadcast · UI motion</p>
+          <h2>Motion design at Kaltura</h2>
+          <p>Four and a half years of broadcast and UI motion: product launches, sales-kickoff assets, and animating the product's interface designs so they read clearly on screen.</p>
+          <!-- TODO: showreel URL, then remove aria-disabled -->
+          <a class="link" href="#" aria-disabled="true">Showreel coming soon</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="media">
+          <!-- TODO: <video src="assets/beadboard.mp4" poster="assets/beadboard.jpg" muted loop playsinline preload="none" data-autoplay></video> -->
+          <div class="ph ph-bead"><span>Beadboard</span></div>
+        </div>
+        <div class="body">
+          <p class="meta">Web app · Color science · Offline</p>
+          <h2>Beadboard</h2>
+          <p>An offline app I built for designing fuse-bead art with my kids: photo-to-pattern conversion, perceptual color matching, printable pegboard layouts.</p>
+          <a class="link" href="https://galonce.github.io/Beadboard/">Open the app</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <div class="now">
+    <span class="dot" aria-hidden="true"></span>
+    <p><strong>Currently building:</strong> a wildfire operator interface where the operator sees only what drones report, with a probabilistic forecast and decision support.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+  <div class="contact">
+    <h3>Let's talk.</h3>
+    <ul>
+      <!-- TODO: real email and LinkedIn -->
+      <li><a href="mailto:you@example.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/your-handle">LinkedIn</a></li>
+      <li><a href="https://github.com/galonce">GitHub</a></li>
+    </ul>
+  </div>
+  <p class="fine">Built by hand. The particles up top are real-time, move your cursor (or finger) through them.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const canvas = document.getElementById('field');
+  const ctx = canvas.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, dpr, parts = [], running = false, visible = true;
+  const ptr = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = canvas.getBoundingClientRect();
+    w = r.width; h = r.height;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round(Math.min(1400, Math.max(450, (w * h) / 700)));
+    parts = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: 0, vy: 0,
+      s: Math.random() * 1.6 + 0.7,
+      warm: Math.random() < 0.16
+    }));
+    if (reduce) draw();
+  }
+
+  // Smooth pseudo-flow field so the drift feels liquid, not random
+  function flow(x, y, t) {
+    const a = Math.sin(x * 0.0021 + t * 0.00011) + Math.cos(y * 0.0027 - t * 0.00009);
+    return a * Math.PI;
+  }
+
+  let t = 0;
+  function step(now) {
+    if (!running) return;
+    t = now;
+    const R = Math.min(170, w * 0.22), R2 = R * R;
+    for (const p of parts) {
+      const ang = flow(p.x, p.y, t);
+      p.vx += Math.cos(ang) * 0.012;
+      p.vy += Math.sin(ang) * 0.012 - 0.002;
+      if (ptr.active) {
+        const dx = p.x - ptr.x, dy = p.y - ptr.y, d2 = dx * dx + dy * dy;
+        if (d2 < R2 && d2 > 1) {
+          const d = Math.sqrt(d2), f = (1 - d / R);
+          // push out + swirl + get dragged by the hand's motion
+          p.vx += (dx / d) * f * 0.9 + (-dy / d) * f * 0.5 + ptr.vx * f * 0.06;
+          p.vy += (dy / d) * f * 0.9 + (dx / d) * f * 0.5 + ptr.vy * f * 0.06;
+        }
+      }
+      p.vx *= 0.94; p.vy *= 0.94;
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
+      if (p.y < -10) p.y = h + 10; else if (p.y > h + 10) p.y = -10;
+    }
+    ptr.vx *= 0.85; ptr.vy *= 0.85;
+    draw();
+    requestAnimationFrame(step);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of parts) {
+      const sp = Math.min(1, Math.hypot(p.vx, p.vy) / 3);
+      ctx.fillStyle = p.warm || sp > 0.35
+        ? `rgba(255,138,61,${0.5 + sp * 0.5})`
+        : `rgba(242,239,233,${0.3 + sp * 0.6})`;
+      ctx.fillRect(p.x, p.y, p.s + sp * 1.2, p.s + sp * 1.2);
+    }
+  }
+
+  function setRunning() {
+    const should = !reduce && visible && !document.hidden;
+    if (should && !running) { running = true; requestAnimationFrame(step); }
+    else if (!should) running = false;
+  }
+
+  function move(x, y) {
+    const r = canvas.getBoundingClientRect();
+    const nx = x - r.left, ny = y - r.top;
+    if (ptr.active) { ptr.vx = nx - ptr.x; ptr.vy = ny - ptr.y; }
+    ptr.x = nx; ptr.y = ny; ptr.active = true;
+  }
+  window.addEventListener('pointermove', e => move(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('touchmove', e => { const t0 = e.touches[0]; if (t0) move(t0.clientX, t0.clientY); }, { passive: true });
+  window.addEventListener('pointerleave', () => { ptr.active = false; });
+  window.addEventListener('touchend', () => { ptr.active = false; });
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', setRunning);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; setRunning(); }).observe(canvas);
+
+  resize();
+  setRunning();
+
+  // Videos: only play while on screen
+  const vids = document.querySelectorAll('video[data-autoplay]');
+  if (vids.length) {
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      const v = en.target;
+      if (en.isIntersecting && !reduce) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); }
+      else v.pause();
+    }), { threshold: 0.25 });
+    vids.forEach(v => io.observe(v));
+  }
+})();
+</script>
+</body>
+</html>
