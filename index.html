@@ -82,6 +82,11 @@
                 radial-gradient(circle at center, #2a2a2f 0 34%, transparent 36%) 11px 11px / 22px 22px;
     opacity: .55;
   }
+  .reel-thumb { position: absolute; inset: 0; display: block; }
+  .reel-thumb img { transition: transform .5s, opacity .3s; opacity: .85; }
+  .reel-thumb:hover img { transform: scale(1.03); opacity: 1; }
+  .play { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(11,11,12,.7); border: 1px solid rgba(242,239,233,.25); backdrop-filter: blur(6px); }
+  .play::after { content: ""; position: absolute; left: 26px; top: 21px; border-style: solid; border-width: 11px 0 11px 17px; border-color: transparent transparent transparent var(--accent); }
   .ph span { position: relative; font: 500 12px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); background: rgba(11,11,12,.7); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); }
   @keyframes drift { to { transform: scale(1.15) translate(4%, -3%); } }
   .body { padding: clamp(20px, 2.6vw, 32px); display: flex; flex-direction: column; gap: 10px; flex: 1; }
@@ -150,15 +155,16 @@
 
       <article class="card">
         <div class="media">
-          <!-- TODO: <video src="assets/reel.mp4" poster="assets/reel.jpg" muted loop playsinline preload="none" data-autoplay></video> -->
-          <div class="ph ph-reel"><span>Reel</span></div>
+          <a class="reel-thumb" href="https://youtu.be/Gahw6OOyi8I" target="_blank" rel="noopener" aria-label="Watch the Kaltura showreel on YouTube">
+            <img src="https://i.ytimg.com/vi/Gahw6OOyi8I/hqdefault.jpg" alt="Still from the Kaltura motion design showreel" loading="lazy">
+            <span class="play" aria-hidden="true"></span>
+          </a>
         </div>
         <div class="body">
           <p class="meta">After Effects · Broadcast · UI motion</p>
           <h2>Motion design at Kaltura</h2>
           <p>Four and a half years of broadcast and UI motion: product launches, sales-kickoff assets, and animating the product's interface designs so they read clearly on screen.</p>
-          <!-- TODO: showreel URL, then remove aria-disabled -->
-          <a class="link" href="#" aria-disabled="true">Showreel coming soon</a>
+          <a class="link" href="https://youtu.be/Gahw6OOyi8I" target="_blank" rel="noopener">Watch the showreel</a>
         </div>
       </article>
 
